@@ -1,15 +1,11 @@
-const { describe, beforeEach, afterEach, it } = require("node:test");
+const { describe, beforeEach, it } = require("node:test");
 const assert = require("node:assert/strict");
 describe("XML scanner tag ownership", () => {
   let editor;
 
-  beforeEach(async () => {
-    await lumine.packages.activatePackage("language-xml");
-    editor = await lumine.workspace.open();
-    editor.setGrammar(lumine.grammars.grammarForScopeName("text.xml"));
+  beforeEach(async (t) => {
+    editor = await globalThis.grammarFixtures.open(t, "language-xml", "text.xml");
   });
-
-  afterEach(() => editor?.destroy());
 
   it("keeps nested and self-closing tags valid across repeated incremental edits", async () => {
     editor.setText(`<root>${"<item><name>value</name><empty/></item>".repeat(200)}</root>`);
