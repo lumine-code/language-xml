@@ -1,3 +1,5 @@
+const { describe, beforeEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 // XML declarations and ordinary extensions resolve to the Tree-sitter parser.
 
 describe("XML grammar selection", () => {
@@ -12,22 +14,22 @@ describe("XML grammar selection", () => {
   it("prefers the Tree-sitter grammar for a file with an XML declaration", () => {
     const grammar = selectedFor("sample.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<a/>\n');
 
-    expect(grammar.scopeName).toBe("text.xml");
-    expect(grammar.constructor.name).toBe("TreeSitterGrammar");
+    assert.equal(grammar.scopeName, "text.xml");
+    assert.equal(grammar.constructor.name, "TreeSitterGrammar");
   });
 
   it("prefers the Tree-sitter grammar for a file without one", () => {
     const grammar = selectedFor("sample.xml", "<a/>\n");
 
-    expect(grammar.scopeName).toBe("text.xml");
-    expect(grammar.constructor.name).toBe("TreeSitterGrammar");
+    assert.equal(grammar.scopeName, "text.xml");
+    assert.equal(grammar.constructor.name, "TreeSitterGrammar");
   });
 
   it("selects XML for PowerShell formatting and type definitions", () => {
     for (const fileName of ["Custom.Format.ps1xml", "Custom.Types.ps1xml"]) {
       const grammar = selectedFor(fileName, "<Configuration><ViewDefinitions/></Configuration>");
-      expect(grammar.scopeName).toBe("text.xml");
-      expect(grammar.type).toBe("tree-sitter");
+      assert.equal(grammar.scopeName, "text.xml");
+      assert.equal(grammar.type, "tree-sitter");
     }
   });
 
@@ -37,11 +39,11 @@ describe("XML grammar selection", () => {
       '<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0"/>',
     );
 
-    expect(grammar.scopeName).toBe("text.xml.xsl");
-    expect(grammar.type).toBe("tree-sitter");
-    expect(grammar.injectionNames).toEqual(["xsl", "xslt"]);
+    assert.equal(grammar.scopeName, "text.xml.xsl");
+    assert.equal(grammar.type, "tree-sitter");
+    assert.deepEqual(grammar.injectionNames, ["xsl", "xslt"]);
     for (const alias of grammar.injectionNames) {
-      expect(lumine.grammars.treeSitterGrammarForLanguageString(alias)).toBe(grammar);
+      assert.equal(lumine.grammars.treeSitterGrammarForLanguageString(alias), grammar);
     }
   });
 });

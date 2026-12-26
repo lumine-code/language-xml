@@ -1,8 +1,10 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 const { Point } = require("lumine");
 
-const HIGHLIGHTS_PATH = path.join(__dirname, "..", "grammars", "xml-highlights.scm");
+const HIGHLIGHTS_PATH = path.join(__dirname, "../..", "grammars", "xml-highlights.scm");
 
 describe("XML Tree-sitter highlights", () => {
   let editor;
@@ -19,7 +21,8 @@ describe("XML Tree-sitter highlights", () => {
     editor.setText(text);
     languageMode = editor.getBuffer().languageMode;
     await languageMode.ready;
-    expect(editor.getSyntaxNodeAtBufferPosition([0, 0], (node) => !node.parent).hasError).toBe(
+    assert.equal(
+      editor.getSyntaxNodeAtBufferPosition([0, 0], (node) => !node.parent).hasError,
       false,
     );
   }
@@ -34,11 +37,12 @@ describe("XML Tree-sitter highlights", () => {
   }
 
   function expectLocalTile(captures, maximum) {
-    expect(captures.length).toBeGreaterThan(0);
-    expect(captures.length).toBeLessThanOrEqual(maximum);
-    expect(
+    assert.ok(captures.length > 0);
+    assert.ok(captures.length <= maximum);
+    assert.equal(
       captures.every(({ node }) => node.startPosition.row >= 3000 && node.startPosition.row < 3006),
-    ).toBe(true);
+      true,
+    );
   }
 
   it("keeps a six-row tile local inside a 6000-attribute start tag", async () => {
@@ -50,8 +54,11 @@ describe("XML Tree-sitter highlights", () => {
     await setUp(lines.join("\r\n"));
 
     expectLocalTile(await rawCaptures(3000, 3006), 70);
-    expect(editor.scopeDescriptorForBufferPosition([3000, 2]).getScopesArray()).toContain(
-      "entity.other.attribute-name.xml",
+    assert.ok(
+      editor
+        .scopeDescriptorForBufferPosition([3000, 2])
+        .getScopesArray()
+        .includes("entity.other.attribute-name.xml"),
     );
   });
 
@@ -78,7 +85,8 @@ describe("XML Tree-sitter highlights", () => {
     ];
     editor.setText(contents.join("\r\n"));
     await languageMode.atTransactionEnd();
-    expect(editor.getSyntaxNodeAtBufferPosition([0, 0], (node) => !node.parent).hasError).toBe(
+    assert.equal(
+      editor.getSyntaxNodeAtBufferPosition([0, 0], (node) => !node.parent).hasError,
       false,
     );
     expectLocalTile(await rawCaptures(3000, 3006), 45);
@@ -87,10 +95,11 @@ describe("XML Tree-sitter highlights", () => {
   it("keeps every unbounded XML context rooted on its captured leaf", () => {
     const query = fs.readFileSync(HIGHLIGHTS_PATH, "utf8");
 
-    expect(query).toContain('(#is? test.childOfType "STag ETag EmptyElemTag")');
-    expect(query).toContain("(#is? test.childOfType AttDef)");
-    expect(query).toContain('(#is? test.typeAt "parent.parent contentspec")');
-    expect(query).not.toMatch(
+    assert.ok(query.includes('(#is? test.childOfType "STag ETag EmptyElemTag")'));
+    assert.ok(query.includes("(#is? test.childOfType AttDef)"));
+    assert.ok(query.includes('(#is? test.typeAt "parent.parent contentspec")'));
+    assert.doesNotMatch(
+      query,
       /^\((?:elementdecl|contentspec|AttlistDecl|AttDef|doctypedecl|STag|ETag|EmptyElemTag)\b/m,
     );
   });

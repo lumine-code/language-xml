@@ -1,3 +1,5 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 const { Range } = require("lumine");
 
 const URL = "https://example.com/manual.pdf?first=1&amp;second=2";
@@ -31,9 +33,9 @@ describe("XML hyperlink injections", () => {
         buffer.positionForCharacterIndex(index),
         buffer.positionForCharacterIndex(index + URL.length),
       );
-      expect(editor.bufferRangeForScopeAtPosition(`.${scope}`, range.start)).toEqual(range);
-      expect(editor.scopeDescriptorForBufferPosition(range.end).getScopesArray()).not.toContain(
-        scope,
+      assert.deepEqual(editor.bufferRangeForScopeAtPosition(`.${scope}`, range.start), range);
+      assert.ok(
+        !editor.scopeDescriptorForBufferPosition(range.end).getScopesArray().includes(scope),
       );
     });
   }
@@ -54,10 +56,13 @@ describe("XML hyperlink injections", () => {
     await editor.languageMode.atTransactionEnd();
     await editor.languageMode.refresh?.();
     const range = new Range([0, 14], [0, 14 + replacement.length]);
-    expect(editor.getTextInBufferRange(range)).toBe(replacement);
-    expect(editor.bufferRangeForScopeAtPosition(`.${XML_LINK_SCOPE}`, range.start)).toEqual(range);
-    expect(editor.scopeDescriptorForBufferPosition(range.end).getScopesArray()).not.toContain(
-      XML_LINK_SCOPE,
+    assert.equal(editor.getTextInBufferRange(range), replacement);
+    assert.deepEqual(
+      editor.bufferRangeForScopeAtPosition(`.${XML_LINK_SCOPE}`, range.start),
+      range,
+    );
+    assert.ok(
+      !editor.scopeDescriptorForBufferPosition(range.end).getScopesArray().includes(XML_LINK_SCOPE),
     );
   });
 
@@ -70,9 +75,9 @@ describe("XML hyperlink injections", () => {
       await editor.whenGrammarSettled();
       await editor.languageMode.refresh?.();
       const range = new Range([0, 8], [0, 8 + url.length]);
-      expect(editor.bufferRangeForScopeAtPosition(`.${LINK_SCOPE}`, range.start)).toEqual(range);
-      expect(editor.scopeDescriptorForBufferPosition(range.end).getScopesArray()).not.toContain(
-        LINK_SCOPE,
+      assert.deepEqual(editor.bufferRangeForScopeAtPosition(`.${LINK_SCOPE}`, range.start), range);
+      assert.ok(
+        !editor.scopeDescriptorForBufferPosition(range.end).getScopesArray().includes(LINK_SCOPE),
       );
       editor.destroy();
     }
@@ -91,18 +96,28 @@ describe("XML hyperlink injections", () => {
         await editor.whenGrammarSettled();
         await editor.languageMode.refresh?.();
         const range = new Range([0, 14], [0, 14 + destination.length]);
-        expect(editor.bufferRangeForScopeAtPosition(`.${XML_LINK_SCOPE}`, range.start)).toEqual(
+        assert.deepEqual(
+          editor.bufferRangeForScopeAtPosition(`.${XML_LINK_SCOPE}`, range.start),
           range,
         );
-        expect(editor.getTextInBufferRange(range)).toBe(destination);
-        expect(editor.scopeDescriptorForBufferPosition([0, 13]).getScopesArray()).not.toContain(
-          XML_LINK_SCOPE,
+        assert.equal(editor.getTextInBufferRange(range), destination);
+        assert.ok(
+          !editor
+            .scopeDescriptorForBufferPosition([0, 13])
+            .getScopesArray()
+            .includes(XML_LINK_SCOPE),
         );
-        expect(editor.scopeDescriptorForBufferPosition(range.end).getScopesArray()).not.toContain(
-          XML_LINK_SCOPE,
+        assert.ok(
+          !editor
+            .scopeDescriptorForBufferPosition(range.end)
+            .getScopesArray()
+            .includes(XML_LINK_SCOPE),
         );
-        expect(editor.scopeDescriptorForBufferPosition(range.start).getScopesArray()).not.toContain(
-          LINK_SCOPE,
+        assert.ok(
+          !editor
+            .scopeDescriptorForBufferPosition(range.start)
+            .getScopesArray()
+            .includes(LINK_SCOPE),
         );
         editor.destroy();
       }
@@ -117,9 +132,9 @@ describe("XML hyperlink injections", () => {
     await editor.languageMode.refresh?.();
     const start = editor.getText().indexOf(URL);
     const range = new Range([0, start], [0, start + URL.length]);
-    expect(editor.bufferRangeForScopeAtPosition(`.${LINK_SCOPE}`, range.start)).toEqual(range);
-    expect(editor.scopeDescriptorForBufferPosition(range.end).getScopesArray()).not.toContain(
-      LINK_SCOPE,
+    assert.deepEqual(editor.bufferRangeForScopeAtPosition(`.${LINK_SCOPE}`, range.start), range);
+    assert.ok(
+      !editor.scopeDescriptorForBufferPosition(range.end).getScopesArray().includes(LINK_SCOPE),
     );
   });
 
@@ -133,12 +148,15 @@ describe("XML hyperlink injections", () => {
       await editor.languageMode.refresh?.();
       const start = editor.getText().indexOf(url);
       const range = new Range([0, start], [0, start + url.length]);
-      expect(editor.bufferRangeForScopeAtPosition(`.${LINK_SCOPE}`, range.start)).toEqual(range);
-      expect(editor.scopeDescriptorForBufferPosition(range.start).getScopesArray()).not.toContain(
-        XML_LINK_SCOPE,
+      assert.deepEqual(editor.bufferRangeForScopeAtPosition(`.${LINK_SCOPE}`, range.start), range);
+      assert.ok(
+        !editor
+          .scopeDescriptorForBufferPosition(range.start)
+          .getScopesArray()
+          .includes(XML_LINK_SCOPE),
       );
-      expect(editor.scopeDescriptorForBufferPosition(range.end).getScopesArray()).not.toContain(
-        LINK_SCOPE,
+      assert.ok(
+        !editor.scopeDescriptorForBufferPosition(range.end).getScopesArray().includes(LINK_SCOPE),
       );
     });
   }
@@ -152,9 +170,12 @@ describe("XML hyperlink injections", () => {
     await editor.languageMode.refresh?.();
     const start = editor.getText().indexOf(url);
     const range = new Range([0, start], [0, start + url.length]);
-    expect(editor.bufferRangeForScopeAtPosition(`.${XML_LINK_SCOPE}`, range.start)).toEqual(range);
-    expect(editor.scopeDescriptorForBufferPosition(range.start).getScopesArray()).not.toContain(
-      LINK_SCOPE,
+    assert.deepEqual(
+      editor.bufferRangeForScopeAtPosition(`.${XML_LINK_SCOPE}`, range.start),
+      range,
+    );
+    assert.ok(
+      !editor.scopeDescriptorForBufferPosition(range.start).getScopesArray().includes(LINK_SCOPE),
     );
   });
 });

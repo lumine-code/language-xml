@@ -1,3 +1,5 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 describe("XML scanner tag ownership", () => {
   let editor;
 
@@ -20,8 +22,8 @@ describe("XML scanner tag ownership", () => {
         "value",
       );
       await editor.languageMode.atTransactionEnd();
-      expect(editor.languageMode.tree.rootNode.hasError).toBe(false);
+      assert.equal(editor.languageMode.tree.rootNode.hasError, false);
     }
-    expect(editor.languageMode.tree.rootNode.descendantsOfType("EmptyElemTag").length).toBe(200);
+    assert.equal(editor.languageMode.tree.rootNode.descendantsOfType("EmptyElemTag").length, 200);
   });
 });
